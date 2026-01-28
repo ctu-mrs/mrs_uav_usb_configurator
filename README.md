@@ -1,8 +1,9 @@
 # mrs_uav_usb_configurator
 
-We have to link the 
+We have to copy:
 ```
-package/com.ctu-mrs.usb-configurator.plist
+mkdir -p ~/Library/LaunchAgents/
+cp ~/git/mrs_uav_usb_configurator/com.ctu-mrs.usb-configurator.plist \   ~/Library/LaunchAgents/com.ctu-mrs.usb-configurator.plist
 ``` 
 to 
 ```
