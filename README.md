@@ -12,5 +12,5 @@ to
 
 And then we can start the service with:
 ```
-launchctl load ~/Library/LaunchAgents/com.ctu-mrs.usb-configurator.plist
+lauchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.ctu-mrs.usb-configurator.plist
 ```
