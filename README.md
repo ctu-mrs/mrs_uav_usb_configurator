@@ -1,8 +1,9 @@
 # mrs_uav_usb_configurator
 
-We have to link the 
+We have to copy:
 ```
-package/com.ctu-mrs.usb-configurator.plist
+mkdir -p ~/Library/LaunchAgents/
+cp ~/git/mrs_uav_usb_configurator/com.ctu-mrs.usb-configurator.plist \   ~/Library/LaunchAgents/com.ctu-mrs.usb-configurator.plist
 ``` 
 to 
 ```
@@ -11,5 +12,5 @@ to
 
 And then we can start the service with:
 ```
-launchctl load ~/Library/LaunchAgents/com.ctu-mrs.usb-configurator.plist
+lauchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.ctu-mrs.usb-configurator.plist
 ```
