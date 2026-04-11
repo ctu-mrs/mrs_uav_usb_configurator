@@ -5,14 +5,11 @@ echo "--- $(date) ---"
 
 this_script_path="$( cd -- "$(dirname "$0")" >/dev/null 2>&1 ; pwd -P )"
 
-# Detect OS and use appropriate USB detection
 if [[ "$(uname)" == "Darwin" ]]; then
-  # macOS: use ioreg
   device=$(ioreg -p IOUSB -l \
-    | awk '/idVendor/{vid=$NF} /idProduct/{pid=$NF} vid==65535{printf "%02x\n", (pid % 256)}' \
-    | head -1)
+    | grep -A40 'UAV' \
+    | awk '/idProduct"/{printf "%02x\n", ($NF % 256); exit}')
 else
-  # Linux: original lsusb method
   device=$(lsusb | grep -o 'ffff:ff..' | grep -o '..$')
 fi
 
