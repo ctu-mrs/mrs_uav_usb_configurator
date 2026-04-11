@@ -1,4 +1,5 @@
 #!/bin/bash
-sed -i 's/mrs_ctu.*"/mrs_ctu_7"/g' /etc/netplan/01-netcfg.yaml
-netplan apply
-
+WIFI_IF="en1"
+SSID="mrs_ctu_7"
+PASSWORD="pssw"
+networksetup -setairportnetwork "$WIFI_IF" "$SSID" "$PASSWORD"
