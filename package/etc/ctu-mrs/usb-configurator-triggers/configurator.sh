@@ -1,23 +1,31 @@
 #!/bin/bash
+LOG="/tmp/usb-configurator.log"
+exec >> "$LOG" 2>&1
+echo "--- $(date) ---"
+
 this_script_path="$( cd -- "$(dirname "$0")" >/dev/null 2>&1 ; pwd -P )"
 
-device=$(system_profiler SPUSBDataType 2>/dev/null \
-  | grep -i "Product ID:" \
-  | grep -oi "0xffff" | head -1)  
+# Detect OS and use appropriate USB detection
+if [[ "$(uname)" == "Darwin" ]]; then
+  # macOS: use ioreg
+  device=$(ioreg -p IOUSB -l \
+    | awk '/idVendor/{vid=$NF} /idProduct/{pid=$NF} vid==65535{printf "%02x\n", (pid % 256)}' \
+    | head -1)
+else
+  # Linux: original lsusb method
+  device=$(lsusb | grep -o 'ffff:ff..' | grep -o '..$')
+fi
 
-device=$(system_profiler SPUSBDataType 2>/dev/null \
-  | awk '/Product ID:/{pid=$NF} /Vendor ID:/{vid=$NF} vid~/0xffff/{print substr(pid,length(pid)-1)}' \
-  | head -1 | tr '[:upper:]' '[:lower:]')
+echo "OS: $(uname), detected device: '$device'"
 
 script_name="${this_script_path}/scripts/${device}.sh"
+echo "Script to run: $script_name"
 
 is_connected=false
 was_connected=false
 
 if [ -f "/tmp/mem_conf" ]; then
   was_connected=true
-else
-  was_connected=false
 fi
 
 if [ -z "${device}" ]; then
@@ -26,9 +34,12 @@ else
   is_connected=true
 fi
 
+echo "is_connected=$is_connected was_connected=$was_connected"
+
 if [ "$is_connected" = true ]; then
   if [ "$was_connected" = false ]; then
-    eval "$script_name"
+    echo "Triggering: $script_name"
+    bash "$script_name"
     touch /tmp/mem_conf
   fi
 else
